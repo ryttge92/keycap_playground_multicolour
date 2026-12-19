@@ -144,7 +144,7 @@ STEM_TOP_THICKNESS = 0.65; // The part that resides under the keycap, connecting
 STEM_INSIDE_TOLERANCE = 0.2; // Increases the size of the empty space(s) in the stem
 // NOTE: For Alps stems I recommend reducing these two values to something like 0.1 or 0.05:
 STEM_OUTSIDE_TOLERANCE_X = 0.05; // Shrinks the stem a bit on the X axis (both axis for round_cherry)
-STEM_OUTSIDE_TOLERANCE_Y = 0.05; // Shrinks the stem a bit on th Y axix (unused with round_cherry)
+STEM_OUTSIDE_TOLERANCE_Y = 0.05; // Shrinks the stem a bit on the Y axis (unused with round_cherry)
 // For box stems (e.g. Kailh box) you want outside tolerances to be equal.  For Cherry stems you (usually) want the Y tolerance to be greater (since there's plenty of room on the sides).  In fact, you can go *negative* with STEM_OUTSIDE_TOLERANCE_X (e.g. -0.5) for extra strength!
 // Probably leave these two alone but they're here if you really love to mess with things:
 ALPS_STEM_CORNER_RADIUS = 0.25;
@@ -167,6 +167,9 @@ STEM_LOCATIONS = [ // Where to place stems/stabilizers
 //    [0,12,0], [0,-12,0], // Standard 2U Numpad + or Enter
 //    [50,0,0], [-50,0,0], // Cherry style 6.25U spacebar (most common)
 //    [57,0,0], [-57,0,0], // Cherry style 7U spacebar
+//    [-KEY_UNIT/2,0,0], [KEY_UNIT/2,0,0], // 2U keycap spanning two switches (horizontal)
+//    [0,-KEY_UNIT/2,0], [0,KEY_UNIT/2,0], // 2U keycap spanning two switches (vertical)
+//    [((1.75-1.25)/2)*KEY_UNIT,0,0], // Stepped Caps Lock on a non-stepped layout (use *instead of* [0,0,0])
 ];
 // SNAP-FIT STEM STUFF (see snap_fit.scad for more details)
 STEM_SNAP_FIT = false; // If you want to print the stem as a separate part

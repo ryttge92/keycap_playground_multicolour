@@ -1,0 +1,16 @@
+# Editor/OS junk
+*.swp
+*~
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# Render output (keep the pregenerated/ examples)
+/*.stl
+/*.3mf
+/*.gcode
+/*.png
+/*.blend
+/*.diff
+scripts/generated/
