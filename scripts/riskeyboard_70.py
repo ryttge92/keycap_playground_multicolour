@@ -11,6 +11,7 @@ to use this script is from within the `keycap_playground` directory.
 
 # stdlib imports
 import os, sys
+from pathlib import Path
 import argparse
 from copy import deepcopy
 from subprocess import getstatusoutput
@@ -24,12 +25,15 @@ from keycap import Keycap
 KEY_UNIT = 19.05 # Square that makes up the entire space of a key
 BETWEENSPACE = 0.8 # Space between keycaps
 
+# Change this to the correct path in your environment:
+OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
+
 class riskeyboard70_base(Keycap):
     """
     Base keycap definitions for Gotham Rounded
     """
     def __init__(self, **kwargs):
-        super().__init__(**kwargs)
+        super().__init__(**kwargs, openscad_path=OPENSCAD_PATH)
         self.key_profile = "gem"
         self.key_rotation = [0,108.6,90]
         self.wall_thickness = 0.45*2.25
@@ -672,6 +676,7 @@ if __name__ == "__main__":
                                 f"rendered successfully")
                     if args.legends:
                         keycap.name = f"{keycap.name}_legends"
+                        keycap.render = ["legends"]
                         if os.path.exists(f"{args.out}/{keycap.name}.stl"):
                             print(Style.BRIGHT +
                                 f"{args.out}/{keycap.name}.stl exists; "

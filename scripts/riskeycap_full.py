@@ -10,8 +10,8 @@ to use this script is from within the `keycap_playground` directory.
 
 .. note::
 
-    Make sure you add the correct path to colorscad.sh if you want
-    multi-material keycaps!
+    Set OPENSCAD_PATH below to match your OpenSCAD install.  For
+    multi-material keycaps see "Multi-material keycaps" in the README.
 
 Fonts used by this script:
 --------------------------
@@ -37,9 +37,7 @@ from copy import deepcopy
 # from subprocess import getstatusoutput
 import asyncio
 import subprocess
-from functools import partial
-from typing import Sequence, Any
-from asyncio import ensure_future
+from typing import Sequence
 # 3rd party stuff
 from colorama import Fore, Back, Style  # NOQA
 from colorama import init as color_init  # NOQA
@@ -48,45 +46,23 @@ color_init()
 from keycap import Keycap
 
 # Change these to the correct paths in your environment:
-OPENSCAD_PATH = Path("/home/riskable/downloads/OpenSCAD-2022.12.06.ai12948-x86_64.AppImage")
-COLORSCAD_PATH = Path("/home/riskable/downloads/colorscad/colorscad.sh")
+OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
 
 KEY_UNIT = 19.05 # Square that makes up the entire space of a key
 BETWEENSPACE = 0.8 # Space between keycaps
 FILE_TYPE = "3mf" # 3mf or stl
 
 # BEGIN Async stuff
-# Mostly copied from https://gist.github.com/anti1869/e02c4212ce16286ea40f
+# Renders up to MAX_RUNNERS keycaps in parallel (each one is a separate
+# OpenSCAD process running in a worker thread).
 COMMANDS = []
 MAX_RUNNERS = 8
-
-SEM = asyncio.Semaphore(MAX_RUNNERS)
-
-
-if hasattr(asyncio, 'coroutine'):
-    from asyncio import coroutine
-else:
-    # For compatibility with Python 3.10+
-    # define the coroutine wrapper
-    # References:
-    #     https://discuss.python.org/t/deprecation-of-asyncio-coroutine/4461/3
-    def coroutine(fn):
-        import inspect
-        import functools
-        if inspect.iscoroutinefunction(fn):
-            return fn
-
-        @functools.wraps(fn)
-        async def _wrapper(*args, **kwargs):
-            return fn(*args, **kwargs)
-
-        return _wrapper
 
 
 def run_command(cmd: str) -> str:
     """
-    Run prepared behave command in shell and return its output.
-    :param cmd: Well-formed behave command to run.
+    Run a (shell) command and return its combined stdout/stderr output.
+    :param cmd: Well-formed command to run.
     :return: Command output as string.
     """
     try:
@@ -97,47 +73,25 @@ def run_command(cmd: str) -> str:
             shell=True,
             cwd=os.getcwd(),
         )
-
     except subprocess.CalledProcessError as e:
         output = e.output
-
     return output
 
 
-# @coroutine
-async def run_command_on_loop(loop: asyncio.AbstractEventLoop, command: str) -> bool:
+async def run_all_commands(command_list: Sequence[str] = COMMANDS) -> None:
     """
-    Run test for one particular feature, check its result and return report.
-    :param loop: Loop to use.
-    :param command: Command to run.
-    :return: Result of the command.
-    """
-    async with SEM:
-        runner = partial(run_command, command)
-        output = await loop.run_in_executor(None, runner)
-        await asyncio.sleep(1)  # Slowing a bit for demonstration purposes
-        return output
-
-
-@coroutine
-def run_all_commands(command_list: Sequence[str] = COMMANDS) -> None:
-    """
-    Run all commands in a list
+    Run all commands in a list, at most MAX_RUNNERS at a time, printing each
+    command's output as soon as it finishes.
     :param command_list: List of commands to run.
     """
-    loop = asyncio.get_event_loop()
-    fs = [run_command_on_loop(loop, command) for command in command_list]
-    for f in asyncio.as_completed(fs):
-        result = yield from f
-        ensure_future(process_result(result))
+    sem = asyncio.Semaphore(MAX_RUNNERS)
 
+    async def run_one(command: str) -> str:
+        async with sem:
+            return await asyncio.to_thread(run_command, command)
 
-@coroutine
-def process_result(result: Any):
-    """
-    Do something useful with result of the commands
-    """
-    print(result)
+    for f in asyncio.as_completed([run_one(c) for c in command_list]):
+        print(await f)
 
 # END Async stuff
 
@@ -147,10 +101,7 @@ class riskeycap_base(Keycap):
     """
     def __init__(self, **kwargs):
         self.openscad_path = OPENSCAD_PATH
-        self.colorscad_path = COLORSCAD_PATH
-        super().__init__(**kwargs,
-            openscad_path=self.openscad_path,
-            colorscad_path=self.colorscad_path)
+        super().__init__(**kwargs, openscad_path=self.openscad_path)
         self.render = ["keycap", "stem"]
         self.file_type = FILE_TYPE
         self.key_profile = "riskeycap"
@@ -1055,6 +1006,7 @@ if __name__ == "__main__":
                         #         f"rendered successfully")
                     if args.legends:
                         keycap.name = f"{keycap.name}_legends"
+                        keycap.render = ["legends"]
                         # Change it to .stl since PrusaSlicer doesn't like .3mf
                         # for "parts" for unknown reasons...
                         keycap.file_type = "stl"
@@ -1115,9 +1067,8 @@ if __name__ == "__main__":
                     f"Rendering {args.out}/{legend.name}.{legend.file_type}..."
                     + Style.RESET_ALL)
                 print(legend)
-                COMMANDS.append(str(keycap))
+                COMMANDS.append(str(legend))
                 # retcode, output = getstatusoutput(str(legend))
                 # if retcode == 0: # Success!
                 #     print(f"{args.out}/{legend.name}.{legend.file_type} rendered successfully")
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(run_all_commands())
+    asyncio.run(run_all_commands())

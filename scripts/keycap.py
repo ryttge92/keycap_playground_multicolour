@@ -13,7 +13,6 @@ https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Using_OpenSCAD_in_a_command_l
 """
 
 import os
-import json
 from pathlib import Path
 
 KEY_UNIT = 19.05 # Square that makes up the entire space of a key

@@ -965,6 +965,7 @@ if __name__ == "__main__":
                                 f"rendered successfully")
                     if args.legends:
                         keycap.name = f"{keycap.name}_legends"
+                        keycap.render = ["legends"]
                         # Change it to .stl since PrusaSlicer doesn't like .3mf
                         # for "parts" for unknown reasons...
                         keycap.file_type = "stl"
