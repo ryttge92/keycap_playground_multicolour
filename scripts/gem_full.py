@@ -10,8 +10,9 @@ to use this script is from within the `keycap_playground` directory.
 
 .. note::
 
-    Make sure you add the correct path to colorscad.sh if you want
-    multi-material keycaps!
+    Check OPENSCAD_PATH (and optionally COLORSCAD_PATH/OPENSCAD_ARGS) below.
+    Works on Windows (run from the `scripts` directory: `python gem_full.py`)
+    as well as Linux/macOS.
 
 Fonts used by this script:
 --------------------------
@@ -40,12 +41,29 @@ from colorama import Fore, Back, Style  # NOQA
 from colorama import init as color_init  # NOQA
 color_init()
 # Our own stuff
-from keycap import Keycap
+from keycap import Keycap, default_openscad_path
 
 # Change these to the correct paths in your environment:
-OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
-# Colorscad currently not working, Linux native application, might run in cygwin.
-#COLORSCAD_PATH = Path("/home/riskable/downloads/colorscad/colorscad.sh")
+# - Windows: the path to openscad.exe.  Keep the extra quotes; CMD needs them
+#   because of the spaces in the path.
+# - Linux/macOS: found automatically if `openscad` (or `openscad-nightly`) is
+#   on your $PATH.  Otherwise point it at your OpenSCAD binary or AppImage.
+if os.name == "nt":
+    OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
+else:
+    OPENSCAD_PATH = default_openscad_path()
+    #OPENSCAD_PATH = Path("/home/you/Downloads/OpenSCAD-nightly-x86_64.AppImage")
+# Optional, Linux/macOS only: path to colorscad.sh
+# (https://github.com/jschobben/colorscad) to get one multi-material file per
+# keycap (keycap+stem and legends).  Leave it as None to skip colorscad.
+# On Windows use WHAT_TO_RENDER = "multi-material" in keycap_playground.scad.
+COLORSCAD_PATH = None
+#COLORSCAD_PATH = Path("/home/you/colorscad/colorscad.sh")
+# Extra OpenSCAD command line arguments.  Empty works with any version but
+# newer development snapshots can render a LOT faster:
+OPENSCAD_ARGS = ""
+#OPENSCAD_ARGS = "--backend=manifold" # 2024+ development snapshots
+#OPENSCAD_ARGS = "--enable=fast-csg"  # 2022/2023 development snapshots
 
 KEY_UNIT = 19.05 # Square that makes up the entire space of a key
 BETWEENSPACE = 0.8 # Space between keycaps
@@ -56,12 +74,10 @@ class gem_base(Keycap):
     Base keycap definitions for GEM profile + our personal prefs.
     """
     def __init__(self, **kwargs):
-        self.openscad_path = OPENSCAD_PATH
-        # Colorscad currently not working, Linux native application
-        #self.colorscad_path = COLORSCAD_PATH
         super().__init__(**kwargs,
-            openscad_path=self.openscad_path)
-            #colorscad_path=self.colorscad_path)
+            openscad_path=OPENSCAD_PATH,
+            colorscad_path=COLORSCAD_PATH,
+            openscad_args=OPENSCAD_ARGS)
         self.render = ["keycap", "stem"]
         self.file_type = FILE_TYPE
         self.key_profile = "gem"
@@ -812,8 +828,12 @@ KEYCAPS = [
         scale=[[1,1,3], [1,1,3]]),
     # 1.5U keys
     gem_1_5U(name="blank"),
-    #gem_bslash_1U(name="bslash", legends=["\\u005c", "", "|"]), #Backslash currently not working in windows CMD interprets \\ as a UNC path
-    #gem_bslash(name="bslash", legends=["\\u005c", "", "|"]), #Backslash currently not working in windows CMD interprets \\ as a UNC path
+    # Backslash legends can't be passed through Windows CMD (it treats \\ as
+    # a UNC path) so these are skipped on Windows; render them by hand there.
+    *([] if os.name == "nt" else [
+        gem_bslash_1U(name="bslash_1U", legends=["\\u005c", "", "|"]),
+        gem_bslash(name="bslash", legends=["\\u005c", "", "|"]),
+    ]),
     gem_tab(name="Tab", legends=["Tab"]),
     gem_1_5U(name="LAlt", legends=["Alt"], trans=[[3.5,0.3,0]], font_sizes=[4.5]),
     gem_1_5U(name="RAlt", legends=["Alt Gr"], trans=[[3,0.3,0]], font_sizes=[4.5]),

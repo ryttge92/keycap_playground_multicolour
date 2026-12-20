@@ -6,14 +6,60 @@ keycaps using the Keycap Playground.
 
 .. note::
 
-This was rewritten to work on a Windows system, the script generates command line argument for 
-keycap_playground.scad and OpenSCAD requires different formatting for command line depending on OS
-https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Using_OpenSCAD_in_a_command_line_environment
+    Works on Windows, Linux and macOS.  OpenSCAD needs differently quoted
+    command lines depending on the shell (CMD on Windows, sh/bash
+    everywhere else), so `str(keycap)` builds the right one for the OS it's
+    running on:
+
+    * Windows: see `Keycap._windows_command()` (CMD quoting/escaping)
+    * Linux/macOS: see `Keycap._posix_command()` (the original Keycap
+      Playground behaviour, including optional colorscad.sh support)
+
+    https://en.wikibooks.org/wiki/OpenSCAD_User_Manual/Using_OpenSCAD_in_a_command_line_environment
 
 """
 
 import os
+import re
+import json
+import shlex
+import shutil
+import sys
 from pathlib import Path
+
+IS_WINDOWS = os.name == "nt"
+
+# Where keycap_playground.scad lives (one directory up from this file)
+DEFAULT_PLAYGROUND_PATH = Path(__file__).resolve().parent.parent / "keycap_playground.scad"
+
+
+def decode_unicode_escapes(legend):
+    """
+    Turns OpenSCAD-style unicode escapes written into a legend (e.g.
+    '\\u0022' for " or '\\u005c' for a backslash, which is how the scripts
+    spell characters that are awkward to pass through Windows CMD) into the
+    real characters so they can be quoted normally on Linux/macOS.
+    """
+    legend = re.sub(r"\\U([0-9a-fA-F]{6})", lambda m: chr(int(m[1], 16)), legend)
+    return re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), legend)
+
+
+def default_openscad_path():
+    """
+    Returns a sensible default path to the OpenSCAD executable for this OS.
+    The scripts let you override it with their OPENSCAD_PATH setting.
+    """
+    if IS_WINDOWS:
+        # NOTE: The quotes are part of the path on purpose (CMD needs them
+        #       because of the spaces).
+        return Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
+    for name in ("openscad-nightly", "openscad"):
+        found = shutil.which(name)
+        if found:
+            return Path(found)
+    if sys.platform == "darwin":
+        return Path("/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD")
+    return Path("/usr/bin/openscad")
 
 KEY_UNIT = 19.05 # Square that makes up the entire space of a key
 BETWEENSPACE = 0.8 # Space between keycaps
@@ -173,8 +219,9 @@ class Keycap(object):
             legend_carved=False,
             keycap_playground_path=Path("./keycap_playground.scad"),
             file_type="3mf",
-            openscad_path=Path("/usr/bin/openscad"),
-            colorscad_path=Path(""),
+            openscad_path=None,
+            colorscad_path=None,
+            openscad_args="",
             output_path=Path(".")):
         self.name = name
         self.output_path = output_path
@@ -244,7 +291,10 @@ class Keycap(object):
         self.file_type = file_type
         self.keycap_playground_path = keycap_playground_path
         self.colorscad_path = colorscad_path
-        self.openscad_path = openscad_path
+        self.openscad_path = openscad_path or default_openscad_path()
+        # Extra command line arguments for OpenSCAD e.g. "--backend=manifold"
+        # (2024+ snapshots) or "--enable=fast-csg" (2022/2023 snapshots)
+        self.openscad_args = openscad_args
 
     def __repr__(self):
         return f"""
@@ -261,38 +311,26 @@ class Keycap(object):
 
     def __str__(self):
         """
-        Returns the OpenSCAD command line to use to generate this keycap.
+        Returns the OpenSCAD command line to use to generate this keycap
+        (formatted for CMD on Windows and for sh/bash everywhere else).
+        """
+        if IS_WINDOWS:
+            return self._windows_command()
+        return self._posix_command()
+
+    def _windows_command(self):
+        """
+        Returns the OpenSCAD command line formatted for Windows CMD.
         """
 
+        openscad_args = f"{self.openscad_args} " if self.openscad_args else ""
         first_part = (
-            f"{self.openscad_path} -o "
+            f"{self.openscad_path} {openscad_args}-o "
             f"\"{os.path.join(self.output_path, f'{self.name}.{self.file_type}')}\" -D \""
         )
-        """
-        Keeping this in if i ever get around to fixing Colorscad, it's a Linux native application
-        that might run in CYGWIN
-
-        last_part = self.keycap_playground_path
-        render = self.render
-        if str(self.colorscad_path): # Use colorscad.sh
-            # Check to make sure it actually exists
-            if os.path.exists(self.colorscad_path):
-                # Add openscad to the $PATH variable so colorscad can find it
-                os.environ["PATH"] += f"{self.openscad_path.parent}"
-                first_part = (
-                    #f'PATH="${self.openscad_path.parent}:$PATH"; '
-                    f"{self.colorscad_path} -i {self.keycap_playground_path} "
-                    f"-o '{self.output_path}'/'{self.name}.{self.file_type}' "
-                    f"-p '{self.openscad_path}' -D $ "
-                    #f"-D $'"
-                )
-                last_part = ""
-                #render = ["keycap", "stem", "legends"]
-                render.append("legends")
-        # NOTE: Since OpenSCAD requires double quotes I'm using the json module
-        #       to encode things that need it:
-
-        """
+        # NOTE: colorscad.sh (multi-material via separate renders) is a
+        #       Linux/macOS tool; see _posix_command().  On Windows use the
+        #       "multi-material" render mode in keycap_playground.scad instead.
         return (
             f"{first_part}"
             f"RENDER={format_list_for_openscad_legends(self.render)}; "
@@ -356,6 +394,123 @@ class Keycap(object):
             #f"{last_part}" #Kept in if i get around to fixing Colorscad
 
         )
+
+    def _openscad_variables(self, render):
+        """
+        Returns all the `NAME=value;` assignments for OpenSCAD's -D option as
+        a single string, using OpenSCAD syntax (json.dumps() produces valid
+        OpenSCAD strings/booleans, including escaped quotes and backslashes).
+        """
+        def q(value):
+            return json.dumps(value, ensure_ascii=False)
+        return (
+            f"RENDER={q(render)}; "
+            f"KEY_PROFILE={q(self.key_profile)}; "
+            f"KEY_LENGTH={round(self.key_length, 2)}; "
+            f"KEY_WIDTH={round(self.key_width, 2)}; "
+            f"KEY_TOP_DIFFERENCE={self.key_top_difference}; "
+            f"KEY_ROTATION={self.key_rotation}; "
+            f"KEY_HEIGHT={self.key_height}; "
+            f"KEY_TOP_X={self.key_top_x}; "
+            f"KEY_TOP_Y={self.key_top_y}; "
+            f"WALL_THICKNESS={self.wall_thickness}; "
+            f"UNIFORM_WALL_THICKNESS={q(self.uniform_wall_thickness)}; "
+            f"DISH_THICKNESS={self.dish_thickness}; "
+            f"DISH_INVERT={q(self.dish_invert)}; "
+            f"DISH_INVERT_DIVISION_X={self.dish_invert_division_x}; "
+            f"DISH_INVERT_DIVISION_Y={self.dish_invert_division_y}; "
+            f"DISH_TYPE={q(self.dish_type)}; "
+            f"DISH_DEPTH={self.dish_depth}; "
+            f"DISH_X={self.dish_x}; "
+            f"DISH_Y={self.dish_y}; "
+            f"DISH_Z={self.dish_z}; "
+            f"DISH_TILT={self.dish_tilt}; "
+            f"DISH_TILT_CURVE={q(self.dish_tilt_curve)}; "
+            f"DISH_FN={self.dish_fn}; "
+            f"DISH_CORNER_FN={self.dish_corner_fn}; "
+            f"POLYGON_LAYERS={self.polygon_layers}; "
+            f"POLYGON_LAYER_ROTATION={self.polygon_layer_rotation}; "
+            f"POLYGON_EDGES={self.polygon_edges}; "
+            f"POLYGON_ROTATION={q(self.polygon_rotation)}; "
+            f"CORNER_RADIUS={self.corner_radius}; "
+            f"CORNER_RADIUS_CURVE={self.corner_radius_curve}; "
+            f"STEM_TYPE={q(self.stem_type)}; "
+            f"STEM_HEIGHT={self.stem_height}; "
+            f"STEM_TOP_THICKNESS={self.stem_top_thickness}; "
+            f"STEM_INSET={self.stem_inset}; "
+            f"STEM_INSIDE_TOLERANCE={self.stem_inside_tolerance}; "
+            f"STEM_OUTSIDE_TOLERANCE_X={self.stem_outside_tolerance_x}; "
+            f"STEM_OUTSIDE_TOLERANCE_Y={self.stem_outside_tolerance_y}; "
+            f"STEM_SIDE_SUPPORTS={self.stem_side_supports}; "
+            f"STEM_SIDES_WALL_THICKNESS={self.stem_sides_wall_thickness}; "
+            f"STEM_LOCATIONS={self.stem_locations}; "
+            f"STEM_SNAP_FIT={q(self.stem_snap_fit)}; "
+            f"STEM_WALLS_INSET={self.stem_walls_inset}; "
+            f"STEM_WALLS_TOLERANCE={self.stem_walls_tolerance}; "
+            f"HOMING_DOT_LENGTH={self.homing_dot_length}; "
+            f"HOMING_DOT_WIDTH={self.homing_dot_width}; "
+            f"HOMING_DOT_X={self.homing_dot_x}; "
+            f"HOMING_DOT_Y={self.homing_dot_y}; "
+            f"HOMING_DOT_Z={self.homing_dot_z}; "
+            f"LEGENDS={q([decode_unicode_escapes(l) for l in self.legends])}; "
+            f"LEGEND_FONTS={q(self.fonts)}; "
+            f"LEGEND_FONT_SIZES={self.font_sizes}; "
+            f"LEGEND_TRANS={self.trans}; "
+            f"LEGEND_TRANS2={self.trans2}; "
+            f"LEGEND_ROTATION={self.rotation}; "
+            f"LEGEND_ROTATION2={self.rotation2}; "
+            f"LEGEND_SCALE={self.scale}; "
+            f"LEGEND_UNDERSET={self.underset}; "
+            f"LEGEND_CARVED={q(self.legend_carved)}; "
+            # NOTE: The original Keycap Playground duplicated RENDER at the
+            #       end "for it to work properly"; kept for compatibility.
+            f"RENDER={q(render)};"
+        )
+
+    def _playground_path(self):
+        """
+        Path to keycap_playground.scad: the configured one if it exists
+        (e.g. running from the repository root, like the original scripts),
+        otherwise the copy next to this scripts directory.
+        """
+        if self.keycap_playground_path and os.path.exists(self.keycap_playground_path):
+            return Path(self.keycap_playground_path)
+        return DEFAULT_PLAYGROUND_PATH
+
+    def _use_colorscad(self):
+        path = self.colorscad_path
+        return bool(path) and str(path) not in ("", ".") and os.path.isfile(path)
+
+    def _posix_command(self):
+        """
+        Returns the OpenSCAD command line for sh/bash (Linux, macOS, WSL...).
+
+        Every argument is quoted with shlex.quote() so any legend works,
+        including ', " and backslashes.  If `colorscad_path` points at
+        colorscad.sh the keycap, stem and legends are combined into one
+        multi-material file via colorscad (the original Keycap Playground
+        behaviour).  colorscad needs `openscad` to be on your $PATH.
+        """
+        output = os.path.join(self.output_path, f"{self.name}.{self.file_type}")
+        playground = self._playground_path()
+        extra_args = shlex.split(self.openscad_args) if self.openscad_args else []
+        render = list(self.render)
+        if self._use_colorscad():
+            if "legends" not in render:
+                render.append("legends")
+            args = [
+                str(self.colorscad_path), "-i", str(playground), "-o", output,
+                "--", *extra_args, "-D", self._openscad_variables(render),
+            ]
+            # Make sure colorscad uses the same OpenSCAD as everything else
+            openscad_dir = os.path.dirname(str(self.openscad_path))
+            prefix = f"PATH={shlex.quote(openscad_dir)}:\"$PATH\" " if openscad_dir else ""
+            return prefix + shlex.join(args)
+        args = [
+            str(self.openscad_path), *extra_args, "-o", output,
+            "-D", self._openscad_variables(render), str(playground),
+        ]
+        return shlex.join(args)
 
     def postinit(self, **kwargs):
         """

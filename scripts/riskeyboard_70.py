@@ -20,20 +20,42 @@ from colorama import Fore, Back, Style  # NOQA
 from colorama import init as color_init
 color_init()
 # Our own stuff
-from keycap import Keycap
+from keycap import Keycap, default_openscad_path
 
 KEY_UNIT = 19.05 # Square that makes up the entire space of a key
 BETWEENSPACE = 0.8 # Space between keycaps
 
-# Change this to the correct path in your environment:
-OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
+# Change these to the correct paths in your environment:
+# - Windows: the path to openscad.exe.  Keep the extra quotes; CMD needs them
+#   because of the spaces in the path.
+# - Linux/macOS: found automatically if `openscad` (or `openscad-nightly`) is
+#   on your $PATH.  Otherwise point it at your OpenSCAD binary or AppImage.
+if os.name == "nt":
+    OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
+else:
+    OPENSCAD_PATH = default_openscad_path()
+    #OPENSCAD_PATH = Path("/home/you/Downloads/OpenSCAD-nightly-x86_64.AppImage")
+# Optional, Linux/macOS only: path to colorscad.sh
+# (https://github.com/jschobben/colorscad) to get one multi-material file per
+# keycap (keycap+stem and legends).  Leave it as None to skip colorscad.
+# On Windows use WHAT_TO_RENDER = "multi-material" in keycap_playground.scad.
+COLORSCAD_PATH = None
+#COLORSCAD_PATH = Path("/home/you/colorscad/colorscad.sh")
+# Extra OpenSCAD command line arguments.  Empty works with any version but
+# newer development snapshots can render a LOT faster:
+OPENSCAD_ARGS = ""
+#OPENSCAD_ARGS = "--backend=manifold" # 2024+ development snapshots
+#OPENSCAD_ARGS = "--enable=fast-csg"  # 2022/2023 development snapshots
 
 class riskeyboard70_base(Keycap):
     """
     Base keycap definitions for Gotham Rounded
     """
     def __init__(self, **kwargs):
-        super().__init__(**kwargs, openscad_path=OPENSCAD_PATH)
+        super().__init__(**kwargs,
+            openscad_path=OPENSCAD_PATH,
+            colorscad_path=COLORSCAD_PATH,
+            openscad_args=OPENSCAD_ARGS)
         self.key_profile = "gem"
         self.key_rotation = [0,108.6,90]
         self.wall_thickness = 0.45*2.25
@@ -543,7 +565,11 @@ KEYCAPS = [
         scale=[[1,1,3], [1,1,3]]),
     # 1.5U keys
     riskeyboard70_1_5U(name="blank"),
-    riskeyboard70_bslash(name="bslash", legends=["\\", "", "|"]),
+    # Backslash legends can't be passed through Windows CMD (it treats \\ as
+    # a UNC path) so these are skipped on Windows; render them by hand there.
+    *([] if os.name == "nt" else [
+        riskeyboard70_bslash(name="bslash", legends=["\\", "", "|"]),
+    ]),
     riskeyboard70_tab(name="Tab", legends=["Tab"]),
     # 1.75U keys
     riskeyboard70_1_75U(name="blank"),

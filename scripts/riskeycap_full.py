@@ -10,8 +10,9 @@ to use this script is from within the `keycap_playground` directory.
 
 .. note::
 
-    Set OPENSCAD_PATH below to match your OpenSCAD install.  For
-    multi-material keycaps see "Multi-material keycaps" in the README.
+    Check OPENSCAD_PATH (and optionally COLORSCAD_PATH/OPENSCAD_ARGS) below.
+    Works on Windows (run from the `scripts` directory) as well as
+    Linux/macOS.
 
 Fonts used by this script:
 --------------------------
@@ -43,10 +44,29 @@ from colorama import Fore, Back, Style  # NOQA
 from colorama import init as color_init  # NOQA
 color_init()
 # Our own stuff
-from keycap import Keycap
+from keycap import Keycap, default_openscad_path
 
 # Change these to the correct paths in your environment:
-OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
+# - Windows: the path to openscad.exe.  Keep the extra quotes; CMD needs them
+#   because of the spaces in the path.
+# - Linux/macOS: found automatically if `openscad` (or `openscad-nightly`) is
+#   on your $PATH.  Otherwise point it at your OpenSCAD binary or AppImage.
+if os.name == "nt":
+    OPENSCAD_PATH = Path('"C:/Program Files/OpenSCAD (Nightly)/openscad.exe"')
+else:
+    OPENSCAD_PATH = default_openscad_path()
+    #OPENSCAD_PATH = Path("/home/you/Downloads/OpenSCAD-nightly-x86_64.AppImage")
+# Optional, Linux/macOS only: path to colorscad.sh
+# (https://github.com/jschobben/colorscad) to get one multi-material file per
+# keycap (keycap+stem and legends).  Leave it as None to skip colorscad.
+# On Windows use WHAT_TO_RENDER = "multi-material" in keycap_playground.scad.
+COLORSCAD_PATH = None
+#COLORSCAD_PATH = Path("/home/you/colorscad/colorscad.sh")
+# Extra OpenSCAD command line arguments.  Empty works with any version but
+# newer development snapshots can render a LOT faster:
+OPENSCAD_ARGS = ""
+#OPENSCAD_ARGS = "--backend=manifold" # 2024+ development snapshots
+#OPENSCAD_ARGS = "--enable=fast-csg"  # 2022/2023 development snapshots
 
 KEY_UNIT = 19.05 # Square that makes up the entire space of a key
 BETWEENSPACE = 0.8 # Space between keycaps
@@ -100,8 +120,10 @@ class riskeycap_base(Keycap):
     Base keycap definitions for the riskeycap profile + our personal prefs.
     """
     def __init__(self, **kwargs):
-        self.openscad_path = OPENSCAD_PATH
-        super().__init__(**kwargs, openscad_path=self.openscad_path)
+        super().__init__(**kwargs,
+            openscad_path=OPENSCAD_PATH,
+            colorscad_path=COLORSCAD_PATH,
+            openscad_args=OPENSCAD_ARGS)
         self.render = ["keycap", "stem"]
         self.file_type = FILE_TYPE
         self.key_profile = "riskeycap"
@@ -840,8 +862,12 @@ KEYCAPS = [
         scale=[[1,1,3], [1,1,3]]),
     # 1.5U keys
     riskeycap_1_5U(name="blank"),
-    riskeycap_bslash_1U(name="bslash", legends=["\\u005c", "", "|"]),
-    riskeycap_bslash(name="bslash", legends=["\\u005c", "", "|"]),
+    # Backslash legends can't be passed through Windows CMD (it treats \\ as
+    # a UNC path) so these are skipped on Windows; render them by hand there.
+    *([] if os.name == "nt" else [
+        riskeycap_bslash_1U(name="bslash_1U", legends=["\\u005c", "", "|"]),
+        riskeycap_bslash(name="bslash", legends=["\\u005c", "", "|"]),
+    ]),
     riskeycap_tab(name="Tab", legends=["Tab"]),
     riskeycap_1_5U(name="Ctrl", legends=["Ctrl"], font_sizes=[4]),
     riskeycap_1_5U(name="LAlt", legends=["Alt"], font_sizes=[4]),
