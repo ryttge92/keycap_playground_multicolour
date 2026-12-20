@@ -110,7 +110,7 @@ BETWEENSPACE = 0.8; // The Betweenspace:  The void between realms...  And keycap
 
 // BASIC KEYCAP PARAMETERS
 // If you want to make a keycap using a common profile set this to one of: riskeycap, gem, dcs, dss, dsa, kat, kam, xda:
-KEY_PROFILE = "dcs"; // [riskeycap, gem, dsa, dcs, dss, kat, kam, xda]
+KEY_PROFILE = "gem"; // [riskeycap, gem, dsa, dcs, dss, kat, kam, xda]
 // Any value other than a supported profile (e.g. "dsa") will use the globals specified below.  In other words, an empty KEY_PROFILE means "just use the values specified here in this file."
 //KEY_PROFILE = ""; // Design your own shape with the settings below
 /* PROFILE CHEAT SHEET
@@ -139,7 +139,7 @@ KEY_PROFILE = "dcs"; // [riskeycap, gem, dsa, dcs, dss, kat, kam, xda]
         DISH_FN, DISH_CORNER_FN, POLYGON_LAYERS, the other STEM_* settings, HOMING_DOT_* and
         all LEGEND_* settings.
 */
-KEY_ROW = 4; // NOTE: For a spacebar make sure you also set DISH_INVERT=true
+KEY_ROW = 1; // NOTE: For a spacebar make sure you also set DISH_INVERT=true
 // Some settings override profile settings but most will be ignored (if using a profile)
 KEY_HEIGHT = 9; // The Z (NOTE: Dish values may reduce this a bit as they carve themselves out)
 KEY_HEIGHT_EXTRA = 0.0; // If you're planning on sanding the keycap you can use this to make up for lost material (normally this is only useful when using a profile e.g. DSA)
@@ -266,7 +266,7 @@ STEM_INSET = 1; // How far to inset the stem (set to 0 to have the stem rest on 
 STEM_FLAT_SUPPORT = false; // Add built-in support for the stem when printing flat (if inset)
 STEM_SIDE_SUPPORT_THICKNESS = 1; // 1 works well for most things
 // This controls which sides get (internal, under-the-top) stem supports (for printing on the side):
-STEM_SIDE_SUPPORTS = [0,0,0,0]; // Left, right, front, back
+STEM_SIDE_SUPPORTS = [0,1,0,0]; // Left, right, front, back ([0,1,0,0] matches the default KEY_ROTATION: printed on its right side)
 // NOTE: You can only enable left/right supports *or* front/back supports.  Not both at the same time. (TODO: Fix that...  Maybe?  Why would you ever need *both* say, a left support *and* a top support at the same time?)
 STEM_SUPPORT_DISTANCE = 0.2; // Controls the air gap between the stem and its support
 // NOTE: If printing with a small nozzle like 0.25mm you might want to set the support distance to 0 to prevent "misses".
@@ -313,9 +313,18 @@ HOMING_DOT_Z = -0.35; // 0 == Right at KEY_HEIGHT (dish type makes a big differe
     * Typical sizes (LEGEND_FONT_SIZES): one big legend 5-6, two or three legends 4, corners and sides 3.
     * Where to put each legend: see the LEGEND POSITION CHEAT SHEET below LEGEND_ROTATION2.
 */
+// EXAMPLE KEYCAP: the defaults below put a legend in every standard position so you can see
+// where each one ends up.  Replace the letters with your own (or "" to leave a spot empty).
 LEGENDS = [ // As many legends as you want
-
-      "T", "","","F11","","","",
+    "A", // 1: Center
+    "B", // 2: Top left
+    "C", // 3: Top right
+    "D", // 4: Bottom left
+    "E", // 5: Bottom right
+    "F", // 6: Front
+    "G", // 7: Back
+    "H", // 8: Left side (-X)
+    "I", // 9: Right side (+X); the side it prints on with the default KEY_ROTATION
 //    "1", "!", // Just an example of multiple legends (uncomment to try it!)
 //    "☺", // Unicode characters work too!
 ];
@@ -326,23 +335,19 @@ LEGEND_FONTS = [ // Each legend can use its own font. If not specified the first
 //    "Franklin Gothic Medium:style=Regular" // Normal-ish keycap legend font
 //    "Gotham Rounded:style=Bold", // Looks similar to the SA Dasher font
 
-     "nunito:style=Bold",
-     "nunito:style=Bold",
-     "nunito:style=Bold",
-     "nunito:style=Bold", // Front
-     "nunito:style=Bold", //Right
-     "Gotham Rounded:style=Bold", //Left
-     "nunito:style=Bold",
+     "nunito:style=Bold", // Every legend uses the first font unless you list more (one per legend)
     // Favorite fonts for legends: Roboto, Aharoni, Ubuntu, Cabin, Noto, Code2000, Franklin Gothic Medium
 ]; // Tip: "Noto" and "Code2000" have nearly every emoji/special/funky unicode chars
 LEGEND_FONT_SIZES = [ // Each legend can have its own font size
-    5.5, // Position/index must match the index in LEGENDS (this is the first legend)
-    4, // Second legend...  etc
-    4,//Bot Right
-    3,//Front
-    3,//Right
-    2,//Left (Same side it prints on)
-    2,//Back
+    5, // 1: Center. Position/index must match the index in LEGENDS (this is the first legend)
+    3, // 2: Top left
+    3, // 3: Top right
+    3, // 4: Bottom left
+    3, // 5: Bottom right
+    3, // 6: Front
+    3, // 7: Back
+    3, // 8: Left side (-X)
+    3, // 9: Right side (+X)
 ];
 LEGEND_CARVED = false; // Makes it so the bottom of the legend matches the shape of the dish (in case you want to translate() it up to the top of the keycap to finely control its depth).  Slows down rendering quite a bit so unless you have a specific need you'd best keep it set to false.
 /* NOTES ABOUT LEGEND TRANSLATION AND ROTATION
@@ -352,51 +357,60 @@ LEGEND_CARVED = false; // Makes it so the bottom of the legend matches the shape
     * LEGEND_TRANS2 is probably unnecessary but may make a few folks lives easier by not having to think as much :)
 */
 LEGEND_TRANS = [ // You can translate() legends around however you like.
-    [-0.1,0,0], // Center. A good default (FYI: -0.1-0.15mm works around OpenSCAD's often-broken font centering)
-    [4.15,3,1], // Top right
-    [4.15,-3,0], // Bottom right
-    [0.15,-3,2],//Front
-    [0.15,0,2],//Left side (-X)
-    [0.15,0,2],//Right side (+X); the side it prints on with KEY_ROTATION=[0,108.6,90]
-    [0.15,0,2],//Back
+    [-0.1,0,0],    // 1: Center. A good default (FYI: -0.1-0.15mm works around OpenSCAD's often-broken font centering)
+    [-3.3,3.3,0],  // 2: Top left
+    [3.3,3.3,0],   // 3: Top right
+    [-3.3,-3.3,0], // 4: Bottom left
+    [3.3,-3.3,0],  // 5: Bottom right
+    [0.15,-3,2],   // 6: Front
+    [0.15,0,2],    // 7: Back
+    [0.15,0,2],    // 8: Left side (-X)
+    [0.15,0,2],    // 9: Right side (+X)
 ];
 LEGEND_ROTATION = [ // How to rotate each legend. If not specified defaults to [0,0,0]
-    [0,0,0],//Center
-    [0,0,0],//Top Right
-    [0,0,0],//Bot Right
-    [60,0,0],//Front
-    [0,0,-90],//Left side (-X)
-    [0,0,90],//Right side (+X); the side it prints on with KEY_ROTATION=[0,108.6,90]
-    [0,0,180],//Back
-//    [60,0,0], // Example of how you'd put a legend on the front (try it!)
+    [0,0,0],   // 1: Center
+    [0,0,0],   // 2: Top left
+    [0,0,0],   // 3: Top right
+    [0,0,0],   // 4: Bottom left
+    [0,0,0],   // 5: Bottom right
+    [60,0,0],  // 6: Front
+    [0,0,180], // 7: Back
+    [0,0,-90], // 8: Left side (-X)
+    [0,0,90],  // 9: Right side (+X)
 ];
 LEGEND_TRANS2 = [ // Second translate() call (see note above)
     [0,0,0],
 ];
 LEGEND_ROTATION2 = [ // Sometimes you want to rotate again after translate(); that's what this is for
-    [0,0,0],//Center
-    [0,0,0],//Top Right
-    [0,0,0],//Bot Right
-    [0,0,0],//Front
-    [0,-60,0],//Left side (-X)
-    [0,60,0],//Right side (+X); the side it prints on with KEY_ROTATION=[0,108.6,90]
-    [-60,0,0],//Back
+    [0,0,0],   // 1: Center
+    [0,0,0],   // 2: Top left
+    [0,0,0],   // 3: Top right
+    [0,0,0],   // 4: Bottom left
+    [0,0,0],   // 5: Bottom right
+    [0,0,0],   // 6: Front
+    [-60,0,0], // 7: Back
+    [0,-60,0], // 8: Left side (-X)
+    [0,60,0],  // 9: Right side (+X)
 ];
 /* LEGEND POSITION CHEAT SHEET
     Copy the values for the spot you want into the same position in each list (LEGEND_TRANS,
     LEGEND_ROTATION, LEGEND_ROTATION2).  X: left(-)/right(+), Y: front(-)/back(+), in mm from
     the center of the key.  Checked on 1U riskeycap, gem, dsa and dcs keycaps with font size 3-4.
+    The default LEGENDS (A-I) use the center, the four corners and all four sides, so you can see them all.
 
     ON TOP                       LEGEND_TRANS     LEGEND_ROTATION   LEGEND_ROTATION2
       Center                     [-0.1,0,0]       [0,0,0]           [0,0,0]
-      Top left                   [-4.2,4.2,0]     [0,0,0]           [0,0,0]
-      Top center                 [0,4.2,0]        [0,0,0]           [0,0,0]
-      Top right                  [4.2,4.2,0]      [0,0,0]           [0,0,0]
-      Middle left                [-4.2,0,0]       [0,0,0]           [0,0,0]
-      Middle right               [4.2,0,0]        [0,0,0]           [0,0,0]
-      Bottom left                [-4.2,-4.2,0]    [0,0,0]           [0,0,0]
-      Bottom center              [0,-4.2,0]       [0,0,0]           [0,0,0]
-      Bottom right               [4.2,-4.2,0]     [0,0,0]           [0,0,0]
+      Top left                   [-3.3,3.3,0]     [0,0,0]           [0,0,0]
+      Top center                 [0,3.3,0]        [0,0,0]           [0,0,0]
+      Top right                  [3.3,3.3,0]      [0,0,0]           [0,0,0]
+      Middle left                [-3.3,0,0]       [0,0,0]           [0,0,0]
+      Middle right               [3.3,0,0]        [0,0,0]           [0,0,0]
+      Bottom left                [-3.3,-3.3,0]    [0,0,0]           [0,0,0]
+      Bottom center              [0,-3.3,0]       [0,0,0]           [0,0,0]
+      Bottom right               [3.3,-3.3,0]     [0,0,0]           [0,0,0]
+      Keep corner legends (size 3) within about 3.3mm of the center on 1U keys: further out
+      they cut into the rim of the keycap.  Top/bottom center and middle left/right overlap a
+      big (size 5) center legend: use them without one, or with a smaller one.
 
     ON THE SIDES (size 3 or smaller)
       Front                      [0.15,-3,2]      [60,0,0]          [0,0,0]
