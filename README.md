@@ -141,3 +141,12 @@ The original repository had open pull requests that were never merged. Here is w
 ## Credits and copyright
 
 The Keycap Playground is by [Riskable](https://github.com/riskable), who holds all copyright. This fork only adds changes on top of it. Thanks also to everyone who sent pull requests to the original repository: Evils, joncrall, Stephen, Rajiv Tyagi and robinbosch69-boop.
+
+### Why this fork is published
+
+The original repository has no license, so this fork does not claim one. It is published in good faith, for these reasons:
+
+- Riskable released the keycaps he made with the Keycap Playground on Printables as his own original work, under [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/), with remixing allowed: [Complete Cherry MX stem keycap set optimized for 3D printing (GEM profile, multi-material)](https://www.printables.com/model/399607-complete-cherry-mx-stem-keycap-set-optimized-for-3), described as "generated using the Keycap Playground". I take that, and his public support for free and open-source software, as a sign that he welcomes people building on his work.
+- This fork follows the spirit of that license: Riskable is credited throughout, and it is free and non-commercial.
+
+This is my reasoning, not a license. That Printables license covers the files in that upload, not the code in this repository. All copyright stays with Riskable, and I will take this fork down if he asks.
