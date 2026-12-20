@@ -14,12 +14,15 @@ For an introduction to the playground itself, see Riskable's video: [Keycap Play
 - **Documented options**: `keycap_playground.scad` starts with a quick-start guide and has cheat sheets for profiles, key sizes, print orientation (measured side-printing angles), stem fit, homing dots and legend positions, so you don't have to find everything out by trial and error.
 - **Example keycap**: the default is a GEM key with legends A-I in every top and side position, so you can see where each one goes. Built-in stem supports are off by default (do a test print first; a well-tuned printer often doesn't need them).
 - **Multi-material in one render**: the keycap+stem and the legends come out as two separately colored objects in a single `.3mf`, so colorscad is no longer needed.
+- **More render choices**: `WHAT_TO_RENDER` adds `stem`, `keycap+stem row`, `legends row` and `see-through keycap`, and `xda` is in the `KEY_PROFILE` list.
 - **Fixes**:
   - keycaps came out flat when OpenSCAD's `lazy-union` feature was on
   - keycap tops were too thin, and stems poked through, on steeply tilted dishes (e.g. DCS row 4)
   - `riskeycap_full.py` didn't work on Python 3.11+
   - `--legends` didn't render the legends correctly
   - multi-material legends were cut off or misshapen on DSS, KAT and tall DCS rows
+  - the GEM "print on the left side" angle (251.4, not 252.4, which only touched the bed along a thin strip)
+  - legends in the default layout overlapped each other
   - the DCS profile was mirrored front-to-back compared to real DCS keycaps (the steep wall is now at the back)
 - **Upstream fixes merged**: the open pull requests on the original repository that still applied (see [Upstream pull requests](#upstream-pull-requests)).
 
@@ -94,11 +97,11 @@ Start with the **QUICK START** comment at the top of the file. It lists the hand
 
 | Cheat sheet | Next to | What it covers |
 | --- | --- | --- |
-| Profile | `KEY_PROFILE` | Every profile, its rows, and which settings a profile overrides |
+| Profile | `KEY_PROFILE` | Every profile, its rows (including the DCS and DSS row order), and which settings a profile overrides |
 | Size | `KEY_LENGTH` | 1U to 7U keys, with the matching stabilizer positions |
-| Print orientation | `KEY_ROTATION` | Side-printing angles for riskeycap, GEM and each DCS row, plus the matching `STEM_SIDE_SUPPORTS` |
+| Print orientation | `KEY_ROTATION` | Side-printing angles for riskeycap, GEM and each DCS row, plus the matching `STEM_SIDE_SUPPORTS` if your stem needs support |
 | Stem | `STEM_TYPE` | Which switches each stem fits, and how to fix a stem that's too tight or too loose |
-| Legend positions | `LEGEND_ROTATION2` | Values for every spot on the top and sides, plus common layouts (letters, number row, F-keys) |
+| Legend positions | `LEGEND_ROTATION2` | Values for every spot on the top and sides, plus common layouts (letters, number row, F-keys) and placements for short DCS back walls |
 
 ### The scripts (e.g. gem_full.py)
 
