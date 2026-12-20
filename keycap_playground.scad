@@ -726,13 +726,18 @@ module handle_render(what, legends) {
     }
 }
 
+// How tall the legend shapes are made before they're trimmed to the keycap's shape.  Profiles set
+// their own height (KAT row 5 is 13.8mm, DCS row 5 12.5mm) and ignore KEY_HEIGHT, so this has to
+// be taller than any profile or the legends get sliced off flat (e.g. in multi-material renders).
+LEGEND_EXTRUDE_HEIGHT = max(KEY_HEIGHT, 20) + KEY_HEIGHT_EXTRA;
+
 // Renders a single part without any color (so callers can combine parts and color the result)
 module render_part(what, legends) {
     if (what=="legends") {
     // NOTE: just_legends() uses children() which is why there's no semicolon after it
         render()
         if (KEY_PROFILE == "dsa") {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 legends=legends, polygon_layers=POLYGON_LAYERS,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
                 legend_trans=LEGEND_TRANS, legend_trans2=LEGEND_TRANS2,
@@ -753,7 +758,7 @@ module render_part(what, legends) {
                         key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
                         uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
         } else if (KEY_PROFILE == "dcs") {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 dish_tilt=DISH_TILT, dish_tilt_curve=false,
                 polygon_layers=POLYGON_LAYERS, legends=legends,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -767,6 +772,30 @@ module render_part(what, legends) {
                         polygon_layers=POLYGON_LAYERS,
                         dish_fn=DISH_FN, dish_thickness=DISH_THICKNESS,
                         dish_corner_fn=DISH_CORNER_FN,
+                        corner_radius=CORNER_RADIUS,
+                        visualize_legends=VISUALIZE_LEGENDS,
+                        homing_dot_length=HOMING_DOT_LENGTH,
+                        homing_dot_width=HOMING_DOT_WIDTH,
+                        homing_dot_x=HOMING_DOT_X, homing_dot_y=HOMING_DOT_Y,
+                        homing_dot_z=HOMING_DOT_Z,
+                        key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
+                        uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
+        } else if (KEY_PROFILE == "dss") {
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
+                dish_tilt=DISH_TILT, dish_tilt_curve=false,
+                polygon_layers=POLYGON_LAYERS, legends=legends,
+                legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
+                legend_trans=LEGEND_TRANS, legend_trans2=LEGEND_TRANS2,
+                legend_scale=LEGEND_SCALE,
+                legend_rotation=LEGEND_ROTATION, legend_rotation2=LEGEND_ROTATION2,
+                legend_underset=LEGEND_UNDERSET, key_rotation=KEY_ROTATION)
+                    DSS_keycap(row=KEY_ROW, length=KEY_LENGTH, width=KEY_WIDTH,
+                        height_extra=KEY_HEIGHT_EXTRA,
+                        wall_thickness=WALL_THICKNESS,
+                        polygon_layers=POLYGON_LAYERS,
+                        dish_fn=DISH_FN, dish_thickness=DISH_THICKNESS,
+                        dish_corner_fn=DISH_CORNER_FN,
+                        corner_radius=CORNER_RADIUS,
                         visualize_legends=VISUALIZE_LEGENDS,
                         homing_dot_length=HOMING_DOT_LENGTH,
                         homing_dot_width=HOMING_DOT_WIDTH,
@@ -775,7 +804,7 @@ module render_part(what, legends) {
                         key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
                         uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
         } else if (KEY_PROFILE == "kat") {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 dish_tilt=DISH_TILT, dish_tilt_curve=false, 
                 polygon_layers=POLYGON_LAYERS, legends=legends,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -797,7 +826,7 @@ module render_part(what, legends) {
                         key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
                         uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
         } else if (KEY_PROFILE == "kam") {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 dish_tilt=DISH_TILT, dish_tilt_curve=false, 
                 polygon_layers=POLYGON_LAYERS, legends=legends,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -819,7 +848,7 @@ module render_part(what, legends) {
                         key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
                         uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
         } else if (KEY_PROFILE == "riskeycap") {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 dish_tilt=DISH_TILT, dish_tilt_curve=false, 
                 polygon_layers=POLYGON_LAYERS, legends=legends,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -841,7 +870,7 @@ module render_part(what, legends) {
                         key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
                         uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
         } else if (KEY_PROFILE == "gem") {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 dish_tilt=DISH_TILT, dish_tilt_curve=false, 
                 polygon_layers=POLYGON_LAYERS, legends=legends,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -863,7 +892,7 @@ module render_part(what, legends) {
                         key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
                         uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
         }  else if (KEY_PROFILE == "xda") {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 dish_tilt=DISH_TILT, dish_tilt_curve=false, 
                 polygon_layers=POLYGON_LAYERS, legends=legends,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -885,7 +914,7 @@ module render_part(what, legends) {
                         key_rotation=KEY_ROTATION, dish_invert=DISH_INVERT,
                         uniform_wall_thickness=UNIFORM_WALL_THICKNESS, debug=DEBUG);
         } else {
-            just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+            just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                 dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                 polygon_layers=POLYGON_LAYERS, legends=legends,
                 legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -925,7 +954,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -964,7 +993,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1003,7 +1032,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1042,7 +1071,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1079,7 +1108,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1117,7 +1146,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1155,7 +1184,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1193,7 +1222,7 @@ module render_part(what, legends) {
                     key_rotation=KEY_ROTATION,
                     hollow=STEM_HOLLOW,
                     uniform_wall_thickness=UNIFORM_WALL_THICKNESS);
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1205,7 +1234,7 @@ module render_part(what, legends) {
         } else {
             difference() {
                 stem_top_using_globals();
-                just_legends(height=KEY_HEIGHT+KEY_HEIGHT_EXTRA,
+                just_legends(height=LEGEND_EXTRUDE_HEIGHT,
                     dish_tilt=DISH_TILT, dish_tilt_curve=DISH_TILT_CURVE,
                     polygon_layers=POLYGON_LAYERS, legends=legends,
                     legend_font_sizes=LEGEND_FONT_SIZES, legend_fonts=LEGEND_FONTS,
@@ -1862,6 +1891,7 @@ color(MULTI_MATERIAL_LEGEND_COLOR) multi_material("legends");
         * Fixed the GEM "print on the other side" rotation (251.4 instead of 252.4, which only touched the bed along a thin strip) and the bottom-right legend position in the default legend layout (it overlapped the top-right one).
         * The default keycap is now an example GEM key with legends A-I in all five top spots and on all four sides.  The center legend is size 4.5 and the corners size 2.5 at 3.5mm so they don't touch.
         * STEM_SIDE_SUPPORTS is now off by default (a well-tuned printer often doesn't need it; do a test print first).
+        * Fixed multi-material/legends renders for DSS (the legends were trimmed to the wrong keycap shape) and for tall profiles such as KAT, DSS and DCS row 1/5 (the legends were sliced off flat at KEY_HEIGHT).
         * The DCS profile is mirrored front-to-back so it matches real DCS keycaps: the back wall is the steep one and e.g. row 4 slopes up towards the front.  Legends don't need changing.
     1.10.1:
         * Improved corner wall thickness accuracy when UNIFORM_WALL_THICKNESS=true.

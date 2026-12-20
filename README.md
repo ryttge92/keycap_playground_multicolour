@@ -19,6 +19,7 @@ For an introduction to the playground itself, see Riskable's video: [Keycap Play
   - keycap tops were too thin, and stems poked through, on steeply tilted dishes (e.g. DCS row 4)
   - `riskeycap_full.py` didn't work on Python 3.11+
   - `--legends` didn't render the legends correctly
+  - multi-material legends were cut off or misshapen on DSS, KAT and tall DCS rows
   - the DCS profile was mirrored front-to-back compared to real DCS keycaps (the steep wall is now at the back)
 - **Upstream fixes merged**: the open pull requests on the original repository that still applied (see [Upstream pull requests](#upstream-pull-requests)).
 
