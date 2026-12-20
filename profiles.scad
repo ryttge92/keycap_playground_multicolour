@@ -210,7 +210,7 @@ module DCS_keycap(row=2, length=18.15, width=18.15, height_extra=0, wall_thickne
     row_height = [
         0, 9.5, 7.39, 7.39, 9, 12.5
     ];
-    dish_tilt = [
+    dish_tilt = [ // Spec angles; used negated below (see the note in DCS_keycap())
         0, -1, 3, 7, 16, -6
     ];
     dish_z = [ // Dish needs to cut into the top a unique amount depending on the height and angle
@@ -226,11 +226,14 @@ module DCS_keycap(row=2, length=18.15, width=18.15, height_extra=0, wall_thickne
     row = row < 6 ? row : 5; // We only support rows 0-4 (5 total rows)
     dish_type = "cylinder";
     dish_depth = 1;
-    top_y = -1.75;
+    // The DCS shape is mirrored front-to-back compared to the original Keycap Playground: the top
+    // is shifted towards the back (+Y) and dish_tilt is negated so the back wall is the steep one
+    // and e.g. row 4 is taller at the front, like real DCS keycaps.  Legends are unaffected.
+    top_y = 1.75;
     poly_keycap(
         height=row_height[row]+height_extra, length=length, width=width,
         wall_thickness=wall_thickness,
-        top_difference=top_difference, dish_tilt=dish_tilt[row], dish_z=dish_z[row],
+        top_difference=top_difference, dish_tilt=-dish_tilt[row], dish_z=dish_z[row],
         top_y=top_y, dish_depth=dish_depth, dish_type=dish_type,
         stem_clips=stem_clips, stem_walls_inset=stem_walls_inset,
         dish_thickness=adjusted_dish_thickness, dish_fn=dish_fn,
@@ -249,14 +252,14 @@ module DCS_keycap(row=2, length=18.15, width=18.15, height_extra=0, wall_thickne
 
 // DCS stems are a pain in the ass so they need their own special fidding...
 // TODO: Fix DCS it's all screwed up
-module DCS_stem(row=2, stem_type="box_cherry", key_length=18.15, key_width=18.15, height_extra=0, depth=4, top_difference=6, wall_thickness=1.35, wall_extra=0.65, wall_inset=0, wall_tolerance=0.25, corner_radius=0.5, key_corner_radius=0.5, top_x=0, top_y=-1.75, outside_tolerance_x=0.2, outside_tolerance_y=0.2, inside_tolerance=0.25, inset=0, dish_thickness=0.6, dish_invert=false, dish_fn=32, dish_corner_fn=64, top_thickness=0.6, polygon_layers=10, side_support_thickness=0.8, side_supports=[0,0,0,0], flat_support=true, support_distance=0.2, locations=[[0,0,0]], key_rotation=[0,0,0], hollow=false, uniform_wall_thickness=false) {
+module DCS_stem(row=2, stem_type="box_cherry", key_length=18.15, key_width=18.15, height_extra=0, depth=4, top_difference=6, wall_thickness=1.35, wall_extra=0.65, wall_inset=0, wall_tolerance=0.25, corner_radius=0.5, key_corner_radius=0.5, top_x=0, top_y=1.75, outside_tolerance_x=0.2, outside_tolerance_y=0.2, inside_tolerance=0.25, inset=0, dish_thickness=0.6, dish_invert=false, dish_fn=32, dish_corner_fn=64, top_thickness=0.6, polygon_layers=10, side_support_thickness=0.8, side_supports=[0,0,0,0], flat_support=true, support_distance=0.2, locations=[[0,0,0]], key_rotation=[0,0,0], hollow=false, uniform_wall_thickness=false) {
     row_height = [
         0, 9.5, 7.39, 7.39, 9, 12.5
     ];
     dish_thicknesses = [
         0, 1.2, 1.6, 2, 4, 2
     ];
-    dish_tilt = [
+    dish_tilt = [ // Spec angles; used negated below (see the note in DCS_keycap())
         0, -1, 3, 7, 16, -6
     ];
     dish_z = [ // Dish needs to cut into the top a unique amount depending on the height and angle
@@ -284,7 +287,7 @@ module DCS_stem(row=2, stem_type="box_cherry", key_length=18.15, key_width=18.15
             dish_corner_fn=dish_corner_fn,
             corner_radius=corner_radius,
             depth=depth,
-            dish_tilt=dish_tilt[row],
+            dish_tilt=-dish_tilt[row],
             dish_z=dish_z[row],
             top_thickness=top_thickness,
             key_corner_radius=key_corner_radius,
@@ -319,7 +322,7 @@ module DCS_stem(row=2, stem_type="box_cherry", key_length=18.15, key_width=18.15
             dish_fn=dish_fn,
             dish_corner_fn=dish_corner_fn,
             depth=depth,
-            dish_tilt=dish_tilt[row],
+            dish_tilt=-dish_tilt[row],
             dish_z=dish_z[row],
             top_thickness=top_thickness,
             key_corner_radius=key_corner_radius,
@@ -354,7 +357,7 @@ module DCS_stem(row=2, stem_type="box_cherry", key_length=18.15, key_width=18.15
             dish_corner_fn=dish_corner_fn,
             corner_radius=corner_radius,
             depth=depth,
-            dish_tilt=dish_tilt[row],
+            dish_tilt=-dish_tilt[row],
             dish_z=dish_z[row],
             top_thickness=top_thickness,
             key_corner_radius=key_corner_radius,
@@ -389,7 +392,7 @@ module DCS_stem(row=2, stem_type="box_cherry", key_length=18.15, key_width=18.15
             dish_corner_fn=dish_corner_fn,
             dish_invert=dish_invert,
             polygon_layers=polygon_layers,
-            dish_tilt=dish_tilt[row],
+            dish_tilt=-dish_tilt[row],
             dish_z=dish_z[row],
             top_thickness=top_thickness,
             key_corner_radius=key_corner_radius,

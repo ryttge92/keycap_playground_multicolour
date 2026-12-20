@@ -14,7 +14,10 @@
     3. LEGENDS .................... the text/symbols on the key.  Every other LEGEND_* list is matched
                                     to LEGENDS by position (see the LEGEND POSITION CHEAT SHEET).
     4. KEY_ROTATION ............... how the keycap sits on the print bed (printing on the side is best).
-       STEM_SIDE_SUPPORTS ......... the built-in support you need when printing on the side.
+       STEM_SIDE_SUPPORTS ......... built-in support for the stem when printing on the side.  It is OFF
+                                    by default: a well-tuned modern printer often doesn't need it.
+                                    Do a test print without it; if the stem comes out droopy or
+                                    stringy, switch it on ([0,1,0,0] for the default right-side print).
     5. STEM_TYPE + tolerances ..... match your switches and tune the fit.
     6. WHAT_TO_RENDER ............. then press F6 (render) and export (File -> Export).
     Everything else is for tinkering.  Lines starting with // are switched off: remove the // to
@@ -25,7 +28,7 @@
 /* NOTES
     * Want to understand how to use this file? See: https://youtu.be/WDlRZMvisA4
     * TIP: If preview is slow/laggy try setting VISUALIZE_LEGENDS=1
-    * TIP: PRINT KEYCAPS ON THEIR SIDE!  They'll turn out nice and smooth right off the printer!  Use the KEY_ROTATION feature to take care of it BUT DON'T FORGET the STEM_SIDE_SUPPORTS feature to enable built-in supports for the stem(s).  BUILT-IN SUPPORTS MUST BE CUT OFF AFTER PRINTING.  Cut off the support where it meets the interior wall of the keycap (with flush cutters) and it should easily break away from the side that supports the stem.
+    * TIP: PRINT KEYCAPS ON THEIR SIDE!  They'll turn out nice and smooth right off the printer!  Use the KEY_ROTATION feature to take care of it and if your test print shows the stem needs help, the STEM_SIDE_SUPPORTS feature adds built-in supports for the stem(s).  BUILT-IN SUPPORTS MUST BE CUT OFF AFTER PRINTING.  Cut off the support where it meets the interior wall of the keycap (with flush cutters) and it should easily break away from the side that supports the stem.
     * TIP: If you're making changes but nothing's happening when you hit F5: Did you forget to change the KEY_PROFILE to "" (an empty string)?
     * The default rendering mode (["keycap", "stem"]) will include inset (non-multi-material) legends automatically.  Adding "legends" to RENDER is something you only want to do if you're making multi-material keycaps...
     * MULTI-MATERIAL: Set WHAT_TO_RENDER = "multi-material" (or "multi-material row"), render (F6) and export as .3mf.  You get two objects: the keycap+stem (MULTI_MATERIAL_BODY_COLOR) and the legends (MULTI_MATERIAL_LEGEND_COLOR), with the legends cut out of the body so nothing overlaps.  Requires a recent OpenSCAD development snapshot with Preferences -> Features -> "lazy-union" enabled (otherwise everything gets merged into one object) and the "manifold" backend (for speed).  In your slicer, load the .3mf as a single object with multiple parts and assign a filament to each part.
@@ -125,9 +128,13 @@ KEY_PROFILE = "gem"; // [riskeycap, gem, dsa, dcs, dss, kat, kam, xda]
     xda        1        Same on every row, wide top, spherical dish    No (curved sides)
     ("Prints flat on its side" = has a straight side wall; see KEY_ROTATION for the angles.)
 
-    Sculpted profiles change height and angle per row: KEY_ROW=1 is the row furthest from you
-    and the highest number is the row closest to you.  Profiles with only row 1 are the same
-    on every row, so a whole keyboard can use one design.
+    Sculpted profiles change height and angle per row.  Row numbers follow each profile's own
+    standard, which is not always top to bottom:
+        dcs   row 5 = F-key row, row 1 = number row, rows 2/3 = the letter rows,
+              row 4 = bottom letter row and the bottom row (spacebar, Ctrl, Alt...)
+        dss   row 1 = number row (and F-keys) down to row 4 = bottom letter row; spacebar uses row 3
+    For other sculpted profiles check a row chart for that profile.  Profiles with only row 1
+    are the same on every row, so a whole keyboard can use one design.
 
     When KEY_PROFILE is set, the profile decides the shape and these settings are IGNORED:
         KEY_HEIGHT, KEY_TOP_DIFFERENCE, KEY_TOP_X, KEY_TOP_Y, DISH_TYPE, DISH_DEPTH, DISH_X,
@@ -166,12 +173,12 @@ KEY_WIDTH = (KEY_UNIT*1-BETWEENSPACE); // The Y (NOTE: If using POLYGON_EGDES>4 
 //KEY_ROTATION = [0,110.1,90]; // An example of how you'd rotate a keycap on its side.  Make sure to zoom in on the bottom to make sure it's *actually* going to print flat! This should be the correct rotation for riskeycap profile.  For GEM use:
 KEY_ROTATION = [0,108.6,90]; // Print GEM on its right side (+X)
 //KEY_ROTATION = [0,251.4,90]; // Print GEM on its left side (-X)
-// NOTE: If you rotate a keycap to print on its side don't forget to add a built-in support via STEM_SIDE_SUPPORTS! [0,1,0,0] is what you want if you rotated to print on the right side.
+// NOTE: Printing on its side and the stem comes out droopy?  Add a built-in support via STEM_SIDE_SUPPORTS: [0,1,0,0] is what you want if you rotated to print on the right side.
 // PRINT ORIENTATION CHEAT SHEET: pick one KEY_ROTATION (remove its // and add // to the one above).
 // Printing on the side gives a smooth top and a much stronger, more accurate stem.  The side wall
 // must lie flat on the bed, so the angle depends on the profile (and row).
 // "Right" is +X: the right of the key as you type on it (side legends use the same naming).
-//   Right side down: also set STEM_SIDE_SUPPORTS = [0,1,0,0];
+//   Right side down: if the stem needs support, set STEM_SIDE_SUPPORTS = [0,1,0,0];
 //KEY_ROTATION = [0,110.1,90];  // riskeycap
 //KEY_ROTATION = [0,108.6,90];  // gem
 //KEY_ROTATION = [0,107.6,90];  // dcs row 1
@@ -179,7 +186,7 @@ KEY_ROTATION = [0,108.6,90]; // Print GEM on its right side (+X)
 //KEY_ROTATION = [0,112.7,90];  // dcs row 3
 //KEY_ROTATION = [0,109.2,90];  // dcs row 4
 //KEY_ROTATION = [0,103.8,90];  // dcs row 5
-//   Left side down: also set STEM_SIDE_SUPPORTS = [1,0,0,0];
+//   Left side down: if the stem needs support, set STEM_SIDE_SUPPORTS = [1,0,0,0];
 //KEY_ROTATION = [0,-110.1,90]; // riskeycap
 //KEY_ROTATION = [0,-108.6,90]; // gem (same as 251.4)
 //KEY_ROTATION = [0,-107.6,90]; // dcs row 1
@@ -266,7 +273,9 @@ STEM_INSET = 1; // How far to inset the stem (set to 0 to have the stem rest on 
 STEM_FLAT_SUPPORT = false; // Add built-in support for the stem when printing flat (if inset)
 STEM_SIDE_SUPPORT_THICKNESS = 1; // 1 works well for most things
 // This controls which sides get (internal, under-the-top) stem supports (for printing on the side):
-STEM_SIDE_SUPPORTS = [0,1,0,0]; // Left, right, front, back ([0,1,0,0] matches the default KEY_ROTATION: printed on its right side)
+STEM_SIDE_SUPPORTS = [0,0,0,0]; // Left, right, front, back.  Off by default: try a test print without it first.
+//STEM_SIDE_SUPPORTS = [0,1,0,0]; // Support for the default KEY_ROTATION (printed on its right side)
+//STEM_SIDE_SUPPORTS = [1,0,0,0]; // Support when printed on its left side
 // NOTE: You can only enable left/right supports *or* front/back supports.  Not both at the same time. (TODO: Fix that...  Maybe?  Why would you ever need *both* say, a left support *and* a top support at the same time?)
 STEM_SUPPORT_DISTANCE = 0.2; // Controls the air gap between the stem and its support
 // NOTE: If printing with a small nozzle like 0.25mm you might want to set the support distance to 0 to prevent "misses".
@@ -339,11 +348,11 @@ LEGEND_FONTS = [ // Each legend can use its own font. If not specified the first
     // Favorite fonts for legends: Roboto, Aharoni, Ubuntu, Cabin, Noto, Code2000, Franklin Gothic Medium
 ]; // Tip: "Noto" and "Code2000" have nearly every emoji/special/funky unicode chars
 LEGEND_FONT_SIZES = [ // Each legend can have its own font size
-    5, // 1: Center. Position/index must match the index in LEGENDS (this is the first legend)
-    3, // 2: Top left
-    3, // 3: Top right
-    3, // 4: Bottom left
-    3, // 5: Bottom right
+    4.5, // 1: Center. Position/index must match the index in LEGENDS (this is the first legend)
+    2.5, // 2: Top left
+    2.5, // 3: Top right
+    2.5, // 4: Bottom left
+    2.5, // 5: Bottom right
     3, // 6: Front
     3, // 7: Back
     3, // 8: Left side (-X)
@@ -358,10 +367,10 @@ LEGEND_CARVED = false; // Makes it so the bottom of the legend matches the shape
 */
 LEGEND_TRANS = [ // You can translate() legends around however you like.
     [-0.1,0,0],    // 1: Center. A good default (FYI: -0.1-0.15mm works around OpenSCAD's often-broken font centering)
-    [-3.3,3.3,0],  // 2: Top left
-    [3.3,3.3,0],   // 3: Top right
-    [-3.3,-3.3,0], // 4: Bottom left
-    [3.3,-3.3,0],  // 5: Bottom right
+    [-3.5,3.5,0],  // 2: Top left
+    [3.5,3.5,0],   // 3: Top right
+    [-3.5,-3.5,0], // 4: Bottom left
+    [3.5,-3.5,0],  // 5: Bottom right
     [0.15,-3,2],   // 6: Front
     [0.15,0,2],    // 7: Back
     [0.15,0,2],    // 8: Left side (-X)
@@ -400,24 +409,27 @@ LEGEND_ROTATION2 = [ // Sometimes you want to rotate again after translate(); th
 
     ON TOP                       LEGEND_TRANS     LEGEND_ROTATION   LEGEND_ROTATION2
       Center                     [-0.1,0,0]       [0,0,0]           [0,0,0]
-      Top left                   [-3.3,3.3,0]     [0,0,0]           [0,0,0]
-      Top center                 [0,3.3,0]        [0,0,0]           [0,0,0]
-      Top right                  [3.3,3.3,0]      [0,0,0]           [0,0,0]
-      Middle left                [-3.3,0,0]       [0,0,0]           [0,0,0]
-      Middle right               [3.3,0,0]        [0,0,0]           [0,0,0]
-      Bottom left                [-3.3,-3.3,0]    [0,0,0]           [0,0,0]
-      Bottom center              [0,-3.3,0]       [0,0,0]           [0,0,0]
-      Bottom right               [3.3,-3.3,0]     [0,0,0]           [0,0,0]
-      Keep corner legends (size 3) within about 3.3mm of the center on 1U keys: further out
-      they cut into the rim of the keycap.  Top/bottom center and middle left/right overlap a
-      big (size 5) center legend: use them without one, or with a smaller one.
+      Top left                   [-3.5,3.5,0]     [0,0,0]           [0,0,0]
+      Top center                 [0,3.5,0]        [0,0,0]           [0,0,0]
+      Top right                  [3.5,3.5,0]      [0,0,0]           [0,0,0]
+      Middle left                [-3.5,0,0]       [0,0,0]           [0,0,0]
+      Middle right               [3.5,0,0]        [0,0,0]           [0,0,0]
+      Bottom left                [-3.5,-3.5,0]    [0,0,0]           [0,0,0]
+      Bottom center              [0,-3.5,0]       [0,0,0]           [0,0,0]
+      Bottom right               [3.5,-3.5,0]     [0,0,0]           [0,0,0]
+      These are for size 2.5 corner legends.  For size 3 use 3.3 instead of 3.5: further out
+      they cut into the rim of the keycap on 1U keys.
+      With all four corners in use keep the center legend at about size 4.5: the wide feet of
+      letters like A reach the bottom corners otherwise (with only top corners, size 5-6 is fine).
+      Top/bottom center and middle left/right overlap a center legend: use them without one,
+      or with a small one.
 
     ON THE SIDES (size 3 or smaller)
       Front                      [0.15,-3,2]      [60,0,0]          [0,0,0]
       Back                       [0.15,0,2]       [0,0,180]         [-60,0,0]
       Left side (-X)             [0.15,0,2]       [0,0,-90]         [0,-60,0]
       Right side (+X)            [0.15,0,2]       [0,0,90]          [0,60,0]
-      Front on short walls       [0.15,-4,0.5]    [70,0,0]          [0,0,0]    (e.g. dcs row 3)
+      Back on short walls        [-0.15,4,0.2]    [70,0,180]        [0,0,0]    (dcs rows 2-4, size 2-2.5)
       If a side legend cuts into the top of the key, lower it (the 3rd number of LEGEND_TRANS)
       or make it smaller.
 
@@ -1848,6 +1860,9 @@ color(MULTI_MATERIAL_LEGEND_COLOR) multi_material("legends");
         * Many more commented options in this file: a QUICK START guide plus cheat sheets for profiles, key sizes, print orientation (side-printing angles for riskeycap, GEM and every DCS row), stem fit, homing dots and legend positions/layouts.
         * New WHAT_TO_RENDER choices: stem, keycap+stem row, legends row and see-through keycap.  "xda" added to the KEY_PROFILE list.
         * Fixed the GEM "print on the other side" rotation (251.4 instead of 252.4, which only touched the bed along a thin strip) and the bottom-right legend position in the default legend layout (it overlapped the top-right one).
+        * The default keycap is now an example GEM key with legends A-I in all five top spots and on all four sides.  The center legend is size 4.5 and the corners size 2.5 at 3.5mm so they don't touch.
+        * STEM_SIDE_SUPPORTS is now off by default (a well-tuned printer often doesn't need it; do a test print first).
+        * The DCS profile is mirrored front-to-back so it matches real DCS keycaps: the back wall is the steep one and e.g. row 4 slopes up towards the front.  Legends don't need changing.
     1.10.1:
         * Improved corner wall thickness accuracy when UNIFORM_WALL_THICKNESS=true.
         * Fixed a bug where STEM_SUPPORT_DISTANCE wasn't being passed through when specifying a keycap profile (e.g. "riskeycap").

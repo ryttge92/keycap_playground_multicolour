@@ -12,12 +12,14 @@ For an introduction to the playground itself, see Riskable's video: [Keycap Play
 
 - **Windows, Linux and macOS**: the Python scripts build the right OpenSCAD command line for your OS (CMD on Windows, sh/bash elsewhere).
 - **Documented options**: `keycap_playground.scad` starts with a quick-start guide and has cheat sheets for profiles, key sizes, print orientation (measured side-printing angles), stem fit, homing dots and legend positions, so you don't have to find everything out by trial and error.
+- **Example keycap**: the default is a GEM key with legends A-I in every top and side position, so you can see where each one goes. Built-in stem supports are off by default (do a test print first; a well-tuned printer often doesn't need them).
 - **Multi-material in one render**: the keycap+stem and the legends come out as two separately colored objects in a single `.3mf`, so colorscad is no longer needed.
 - **Fixes**:
   - keycaps came out flat when OpenSCAD's `lazy-union` feature was on
   - keycap tops were too thin, and stems poked through, on steeply tilted dishes (e.g. DCS row 4)
   - `riskeycap_full.py` didn't work on Python 3.11+
   - `--legends` didn't render the legends correctly
+  - the DCS profile was mirrored front-to-back compared to real DCS keycaps (the steep wall is now at the back)
 - **Upstream fixes merged**: the open pull requests on the original repository that still applied (see [Upstream pull requests](#upstream-pull-requests)).
 
 The full list is in the CHANGELOG at the bottom of `keycap_playground.scad`.
